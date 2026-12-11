@@ -28,11 +28,14 @@ from requests.adapters import HTTPAdapter
 # ============================================================
 
 APP_NAME = "DIPJE"
-APP_VERSION = "1.4.0"
+APP_VERSION = os.environ.get("DIPJE_VERSION", "1.4.0").removeprefix("v")
 BASE_DIR = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
+# O inicializador define DIPJE_DATA_DIR para manter o config.ini e os relatórios
+# na pasta do usuário, mesmo que a aplicação seja atualizada em outra pasta.
+DATA_DIR = Path(os.environ.get("DIPJE_DATA_DIR", str(BASE_DIR))).resolve()
 
-CONFIG_PATH = BASE_DIR / "config.ini"
-REPORT_DIR = BASE_DIR
+CONFIG_PATH = DATA_DIR / "config.ini"
+REPORT_DIR = DATA_DIR
 
 # ---------- ESTADO / CONSTANTES ----------
 ESTADOS = {
@@ -1351,7 +1354,7 @@ def gerar_relatorio_execucao():
 
 def abrir_pasta_relatorios():
     try:
-        os.startfile(str(BASE_DIR))
+        os.startfile(str(DATA_DIR))
     except Exception as e:
         messagebox.showerror("Relatórios", f"Não foi possível abrir a pasta:\n{e}", parent=root)
 

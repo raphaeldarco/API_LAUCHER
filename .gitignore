@@ -3,6 +3,7 @@
 *.xlsx
 *.spec
 *.rar
+*.txt
 build/
 dist/ 
 old/
