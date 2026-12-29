@@ -8,3 +8,4 @@ pypdf>=5.0,<7.0
 beautifulsoup4>=4.12,<5.0
 # Para arquivos .doc legados, opcional no Windows com Microsoft Word instalado:
 # pywin32>=306
+requests>=2.32,<3.0
