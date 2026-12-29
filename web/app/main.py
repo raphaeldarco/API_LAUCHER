@@ -9,6 +9,8 @@ from pydantic import BaseModel
 
 from app.services.extracao import extrair_processos, ler_arquivo
 from app.services.configuracoes import load_settings, save_settings
+from app.services.cliente_api import ConfiguracaoAPI
+from app.services.execucao import gerenciador_execucao
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC_DIR = APP_DIR / "static"
@@ -21,6 +23,14 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 class TextoEntrada(BaseModel):
     texto: str
+
+
+class ExecucaoEntrada(BaseModel):
+    processos: list[str]
+
+
+class ContinuacaoEntrada(BaseModel):
+    confirmar: bool = True
 
 
 class ConfiguracoesEntrada(BaseModel):
@@ -68,6 +78,48 @@ def api_salvar_configuracoes(entrada: ConfiguracoesEntrada) -> dict:
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Não foi possível salvar as configurações: {exc}") from exc
 
+
+@app.post("/api/execucao/iniciar")
+def api_iniciar_execucao(entrada: ExecucaoEntrada) -> dict:
+    try:
+        settings = load_settings()
+        config = ConfiguracaoAPI(
+            endpoint_prefix=settings["endpoint_prefix"],
+            endpoint_suffix=settings["endpoint_suffix"],
+            token=settings["token"],
+            login=settings["login"],
+            senha=settings["senha"],
+            variaveis=settings["variaveis"],
+        )
+        return gerenciador_execucao.iniciar(
+            entrada.processos, config, int(settings.get("workers") or 20),
+            float(settings.get("rate") or 0), bool(settings.get("teste_primeiro")),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Não foi possível iniciar a execução: {exc}") from exc
+
+
+@app.get("/api/execucao/status")
+def api_status_execucao() -> dict:
+    return gerenciador_execucao.status()
+
+
+@app.post("/api/execucao/parar")
+def api_parar_execucao() -> dict:
+    try:
+        return gerenciador_execucao.parar()
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/execucao/continuar")
+def api_continuar_execucao(entrada: ContinuacaoEntrada) -> dict:
+    try:
+        return gerenciador_execucao.continuar(entrada.confirmar)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 @app.post("/api/extrair-texto")
 def api_extrair_texto(entrada: TextoEntrada) -> dict:
