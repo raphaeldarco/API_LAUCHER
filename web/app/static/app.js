@@ -80,3 +80,15 @@ document.getElementById("copy-list-btn").addEventListener("click", async () => {
 });
 
 verificarBackend();
+
+
+// Acesso às configurações da aplicação.
+const topbar = document.querySelector(".topbar");
+if (topbar && !document.getElementById("settings-link")) {
+  const link = document.createElement("a");
+  link.id = "settings-link";
+  link.href = "/configuracoes";
+  link.textContent = "Configurações";
+  link.style.cssText = "display:inline-flex;align-items:center;padding:10px 15px;border:1px solid #334155;border-radius:9px;color:#dbeafe;text-decoration:none;font-size:13px;background:#142238;white-space:nowrap";
+  topbar.appendChild(link);
+}
