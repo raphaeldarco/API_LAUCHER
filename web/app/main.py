@@ -1,23 +1,25 @@
 """Aplicação web local do DIPJE."""
-
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
-from fastapi import FastAPI
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
+from app.services.extracao import extrair_processos, ler_arquivo
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC_DIR = APP_DIR / "static"
+MAX_UPLOAD_BYTES = 30 * 1024 * 1024
+EXTENSOES_SUPORTADAS = {".xlsx", ".txt", ".docx", ".doc", ".pdf", ".html", ".htm"}
 
-app = FastAPI(
-    title="DIPJE Web",
-    version="0.1.0-dev",
-    docs_url=None,
-    redoc_url=None,
-)
-
+app = FastAPI(title="DIPJE Web", version="0.2.0-dev", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+class TextoEntrada(BaseModel):
+    texto: str
 
 
 @app.get("/", include_in_schema=False)
@@ -27,10 +29,45 @@ def pagina_inicial() -> FileResponse:
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
-    """Confirma que o backend local está respondendo."""
-    return {
-        "status": "online",
-        "application": "DIPJE Web",
-        "version": app.version,
-        "mode": "local",
-    }
+    return {"status": "online", "application": "DIPJE Web", "version": app.version, "mode": "local"}
+
+
+@app.post("/api/extrair-texto")
+def api_extrair_texto(entrada: TextoEntrada) -> dict:
+    processos = extrair_processos(entrada.texto)
+    return {"processos": processos, "quantidade": len(processos)}
+
+
+@app.post("/api/extrair-arquivo")
+async def api_extrair_arquivo(arquivo: UploadFile = File(...)) -> dict:
+    nome = Path(arquivo.filename or "arquivo").name
+    extensao = Path(nome).suffix.lower()
+    if extensao not in EXTENSOES_SUPORTADAS:
+        raise HTTPException(status_code=400, detail=f"Formato não suportado: {extensao or 'sem extensão'}")
+
+    conteudo = await arquivo.read(MAX_UPLOAD_BYTES + 1)
+    if len(conteudo) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="O arquivo excede o limite de 30 MB.")
+
+    temporario = None
+    try:
+        with NamedTemporaryFile(delete=False, suffix=extensao) as temp:
+            temp.write(conteudo)
+            temporario = Path(temp.name)
+        texto, unidades = ler_arquivo(temporario)
+        processos = extrair_processos(texto)
+        if not texto.strip():
+            mensagem = "Nenhum texto foi extraído. Se for um PDF escaneado, pode exigir OCR."
+        elif not processos:
+            mensagem = "Nenhum número no padrão CNJ foi encontrado."
+        else:
+            mensagem = f"{len(processos)} processo(s) único(s) encontrado(s)."
+        return {"arquivo": nome, "unidades_lidas": unidades, "processos": processos,
+                "quantidade": len(processos), "mensagem": mensagem}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Não foi possível processar o arquivo: {exc}") from exc
+    finally:
+        if temporario is not None:
+            temporario.unlink(missing_ok=True)
