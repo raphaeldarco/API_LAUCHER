@@ -60,3 +60,30 @@ h1 { margin: 0; font-size: clamp(27px, 3vw, 36px); letter-spacing: -1.2px; }
 .footer { display: flex; justify-content: space-between; gap: 15px; padding: 23px 2px 0; color: #65768e; font-size: 10px; }
 @media (max-width: 900px) { .app-shell { grid-template-columns: 1fr; } .sidebar { position: static; height: auto; padding: 15px 20px; flex-direction: row; align-items: center; justify-content: space-between; } .brand { padding: 0; } .sidebar-label, .environment, .sidebar-footer { display: none; } .main-content { padding-top: 28px; } }
 @media (max-width: 620px) { .topbar { flex-direction: column; } .welcome-card { padding: 25px; } .welcome-icon { display: none; } .status-grid { grid-template-columns: 1fr; } .roadmap-item { grid-template-columns: 26px minmax(0, 1fr); padding: 12px 0; } .step-state { grid-column: 2; } .footer { flex-direction: column; } }
+
+
+/* Etapa 1 — importação e extração */
+.extract-card { margin-top: 24px; padding: 24px; border: 1px solid #29466d; border-radius: 13px; background: #111c2e; }
+.extract-heading, .list-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.extract-heading h2 { margin: 0; font-size: 16px; }
+.extract-heading p { margin: 6px 0 20px; color: #91a1b8; font-size: 12px; }
+.extract-count { color: #9aabc1; font-size: 11px; white-space: nowrap; }
+.extract-count strong { color: #6ee7b7; font-size: 18px; }
+.field-label { display: block; margin: 12px 0 8px; color: #c4d1e2; font-size: 12px; font-weight: 700; }
+.raw-text, .process-list { width: 100%; min-height: 135px; padding: 13px; resize: vertical; border: 1px solid #30415b; border-radius: 8px; outline: none; background: #0b1423; color: #e5edf8; font: 12px/1.6 Consolas, monospace; }
+.raw-text:focus, .process-list:focus { border-color: #3b82f6; }
+.extract-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 12px; }
+.extract-actions button, .file-button, .small-button { border: 0; border-radius: 7px; padding: 10px 13px; cursor: pointer; font-size: 11px; font-weight: 700; }
+.primary-button, .file-button { color: white; background: #2563eb; }
+.secondary-button, .small-button { color: #d4deec; background: #26364d; }
+.file-button { display: inline-block; }
+#file-input { display: none; }
+.extract-message { min-height: 18px; color: #8295af; font-size: 11px; }
+.extract-message.error { color: #fca5a5; }
+.list-heading { margin-top: 18px; }
+.list-heading .field-label { margin: 0; }
+.list-heading div { display: flex; gap: 7px; }
+.small-button { padding: 7px 10px; }
+.danger-button { color: #fecaca; background: #572b36; }
+.process-list { min-height: 180px; margin-top: 8px; color: #7dd3fc; }
+@media (max-width: 620px) { .extract-heading { align-items: flex-start; flex-direction: column; } .extract-card { padding: 17px; } .extract-actions > * { flex: 1 1 auto; text-align: center; } .list-heading { align-items: flex-start; flex-direction: column; } }
