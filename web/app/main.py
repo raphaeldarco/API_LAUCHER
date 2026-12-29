@@ -8,13 +8,14 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.services.extracao import extrair_processos, ler_arquivo
+from app.services.configuracoes import load_settings, save_settings
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC_DIR = APP_DIR / "static"
 MAX_UPLOAD_BYTES = 30 * 1024 * 1024
 EXTENSOES_SUPORTADAS = {".xlsx", ".txt", ".docx", ".doc", ".pdf", ".html", ".htm"}
 
-app = FastAPI(title="DIPJE Web", version="0.2.0-dev", docs_url=None, redoc_url=None)
+app = FastAPI(title="DIPJE Web", version="0.3.0-dev", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
@@ -22,14 +23,50 @@ class TextoEntrada(BaseModel):
     texto: str
 
 
+class ConfiguracoesEntrada(BaseModel):
+    endpoint_prefix: str = ""
+    endpoint_suffix: str = ""
+    token: str = ""
+    login: str = ""
+    senha: str = ""
+    variaveis: str = ""
+    workers: str = "20"
+    rate: str = "0"
+    max_logs: str = "20"
+    teste_primeiro: bool = False
+
+
 @app.get("/", include_in_schema=False)
 def pagina_inicial() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/configuracoes", include_in_schema=False)
+def pagina_configuracoes() -> FileResponse:
+    return FileResponse(STATIC_DIR / "settings.html")
+
+
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "online", "application": "DIPJE Web", "version": app.version, "mode": "local"}
+
+
+@app.get("/api/configuracoes")
+def api_carregar_configuracoes() -> dict:
+    try:
+        return load_settings()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Não foi possível carregar as configurações: {exc}") from exc
+
+
+@app.put("/api/configuracoes")
+def api_salvar_configuracoes(entrada: ConfiguracoesEntrada) -> dict:
+    try:
+        return save_settings(entrada.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Não foi possível salvar as configurações: {exc}") from exc
 
 
 @app.post("/api/extrair-texto")
