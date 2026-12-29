@@ -85,6 +85,24 @@
         </article>
       </section>
 
+      <section class="extract-card">
+        <div class="extract-heading">
+          <div><h2>Importação e extração de processos</h2><p>Cole um texto ou selecione um arquivo para localizar números CNJ.</p></div>
+          <span class="extract-count"><strong id="process-count">0</strong> processos na lista</span>
+        </div>
+        <label class="field-label" for="raw-text">Texto bruto</label>
+        <textarea id="raw-text" class="raw-text" placeholder="Cole aqui textos, documentos ou trechos que contenham números CNJ…"></textarea>
+        <div class="extract-actions">
+          <button id="extract-text-btn" class="primary-button">Extrair processos do texto</button>
+          <button id="clear-text-btn" class="secondary-button">Limpar texto</button>
+          <label class="file-button" for="file-input">Carregar arquivo</label>
+          <input id="file-input" type="file" accept=".xlsx,.txt,.docx,.doc,.pdf,.html,.htm">
+        </div>
+        <p id="extract-message" class="extract-message" aria-live="polite">Formatos: XLSX, TXT, DOCX, DOC, PDF e HTML. Limite de 30 MB por arquivo.</p>
+        <div class="list-heading"><label class="field-label" for="process-list">Processos extraídos</label><div><button id="copy-list-btn" class="small-button">Copiar lista</button><button id="clear-list-btn" class="small-button danger-button">Limpar lista</button></div></div>
+        <textarea id="process-list" class="process-list" readonly placeholder="Os números CNJ encontrados aparecerão aqui, um por linha."></textarea>
+      </section>
+
       <section class="roadmap-card">
         <div class="roadmap-header">
           <div>
