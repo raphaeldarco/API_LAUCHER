@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>DIPJE Web</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div>
+          <div class="brand-name">DIPJE</div>
+          <div class="brand-subtitle">API · WEB LOCAL</div>
+        </div>
+      </div>
+
+      <div class="sidebar-label">AMBIENTE</div>
+      <div class="environment">
+        <span class="status-dot"></span>
+        <span>Execução neste computador</span>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="version">WEB 0.1.0-dev</span>
+        <span class="muted">Projeto em desenvolvimento</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PAINEL DE CONTROLE</p>
+          <h1>DIPJE Web</h1>
+          <p class="subtitle">Processamento de processos judiciais por meio da API.</p>
+        </div>
+        <div class="connection-pill" id="connection-pill">
+          <span class="status-dot"></span>
+          <span id="connection-label">Verificando serviço local…</span>
+        </div>
+      </header>
+
+      <section class="welcome-card">
+        <div class="welcome-copy">
+          <span class="tag">NOVA INTERFACE</span>
+          <h2>O DIPJE está ganhando uma versão web.</h2>
+          <p>
+            A aplicação será executada neste computador. O navegador cuidará da
+            interface, enquanto o Python continuará responsável pelo processamento,
+            pelas consultas à API e pela geração dos relatórios.
+          </p>
+        </div>
+        <div class="welcome-icon" aria-hidden="true">D</div>
+      </section>
+
+      <section class="section-heading">
+        <div>
+          <h2>Base do projeto</h2>
+          <p>Primeira etapa da migração da aplicação desktop.</p>
+        </div>
+      </section>
+
+      <section class="status-grid">
+        <article class="status-card">
+          <div class="card-icon blue">⌘</div>
+          <div class="card-title">Servidor Python</div>
+          <div class="card-value" id="backend-status">Verificando</div>
+          <div class="card-description">Backend local FastAPI</div>
+        </article>
+        <article class="status-card">
+          <div class="card-icon purple">▤</div>
+          <div class="card-title">Interface web</div>
+          <div class="card-value">Carregada</div>
+          <div class="card-description">HTML, CSS e JavaScript</div>
+        </article>
+        <article class="status-card">
+          <div class="card-icon green">⌂</div>
+          <div class="card-title">Modo de execução</div>
+          <div class="card-value">Local</div>
+          <div class="card-description">Acesso restrito a este computador</div>
+        </article>
+      </section>
+
+      <section class="roadmap-card">
+        <div class="roadmap-header">
+          <div>
+            <h2>Próximas integrações</h2>
+            <p>As funções serão incorporadas e testadas sem alterar as regras do DIPJE.</p>
+          </div>
+          <span class="roadmap-count">ETAPAS</span>
+        </div>
+        <div class="roadmap-list">
+          <div class="roadmap-item"><span class="step-number">01</span><div><strong>Extração e importação</strong><span>Colar texto e carregar Excel, TXT, DOCX, DOC, PDF e HTML.</span></div><span class="step-state">A implementar</span></div>
+          <div class="roadmap-item"><span class="step-number">02</span><div><strong>Configurações e credenciais</strong><span>Endpoint, token, login, senha, variáveis, workers e rate limit.</span></div><span class="step-state">A implementar</span></div>
+          <div class="roadmap-item"><span class="step-number">03</span><div><strong>Execução e acompanhamento</strong><span>Teste inicial, progresso, logs, pausa, retomada e parada segura.</span></div><span class="step-state">A implementar</span></div>
+          <div class="roadmap-item"><span class="step-number">04</span><div><strong>Relatórios e reprocessamento</strong><span>Relatórios Excel, pendências e reprocessamento de erros.</span></div><span class="step-state">A implementar</span></div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>DIPJE Web · Execução local</span>
+        <span id="service-address">127.0.0.1:8000</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
