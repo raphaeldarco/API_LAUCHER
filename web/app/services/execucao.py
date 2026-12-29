@@ -113,6 +113,10 @@ class GerenciadorExecucao:
                 inicio_item = time.perf_counter()
                 try:
                     self._aguardar_rate()
+                    with self._lock:
+                        if self._parar:
+                            self._pendentes.appendleft(processo)
+                            break
                     resposta = enviar_processo(session, processo, self._config)
                 except Exception as exc:
                     resposta = {"processo": processo, "status_http": "ERRO_INTERNO",
